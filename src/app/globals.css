@@ -48,3 +48,9 @@
 .custom-scroll::-webkit-scrollbar-thumb:hover {
   background: #555;
 }
+
+@layer utilities {
+  .all-unset {
+    all: unset;
+  }  
+}
