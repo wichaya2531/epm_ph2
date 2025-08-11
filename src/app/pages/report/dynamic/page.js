@@ -1,101 +1,120 @@
 'use client'
 
 import Layout from "@/components/Layout"
-import useFetchUsers from "@/lib/hooks/useFetchUser";
-
+import Link from "next/link";
+import Image from "next/image";
+import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
+import AddIcon from '@mui/icons-material/Add';
+import MinusIcon from '@mui/icons-material/Remove';
 import { useEffect, useState } from "react";
+import Spreadsheet, { CellMenu } from "./Spreadsheet";
+import SheetSelection, { SheetMenu } from "./SheetSelection";
 
 const DynamicReportPage = () => {
-    const [values, setValues] = useState([
-        {
-            name: "testname",
-            value1: "test",
-            value2: "test",
-            value3: "test"
-        },
-        {
-            name: "testname2",
-            value1: "test",
-            value2: "test",
-            value3: "test",
-            value8: 'test8'
+
+    const defaultVariable = () => ({
+        width: 175,
+        height: 25,
+    })
+
+    const [sheetMenu, setSheetMenu] = useState({
+        visible: false,
+        x: 0,
+        y: 0,
+        spreadSheetIndex: 0,
+    })
+    const [cellMenu, setCellMenu] = useState({
+        visible: false,
+        x: 0,
+        y: 0,
+        rowIndex: null,
+        colIndex: null,
+    })
+
+    const [sheetNum, setSheetNum] = useState(0)
+    const [columnLength, setColumnLength] = useState(2)
+    const [spreadSheets, setSpreadSheets] = useState([])
+
+    const emptyCell = ({width, height}) => {
+        return {
+            "cell": "",
+            "width": width ?? defaultVariable.width,
+            "height": height ?? defaultVariable.height,
+            "cell_expand_width": 1,
+            "cell_expand_height": 1
         }
-    ]);
-
-    const [title, setTitle] = useState([]);
-
-    const topTable = () => {
-        const contents = values.map((item, index) => {
-            return (
-                <tr>
-                    <td>
-                        {index + 1}
-                    </td>
-                    {title.map((key) => {
-                        return (
-                            <td className="">
-                                <input value={item[key] ? item[key] : ""} onChange={(e) => {
-                                    const newValues = [...values];
-                                    newValues[index][key] = e.target.value;
-                                    setValues(newValues)
-                                }}>
-                                </input>
-                            </td>
-                        )
-                    })}
-                </tr>
-            )
-        })
-        return (
-            <table className="min-w-full border-collapse table-auto rounded-lg">
-                <thead>
-                    <tr>
-                        <th className="sticky left-[0px] z-20 border px-4 py-3 text-left font-bold bg-gradient-to-r from-blue-600 to-blue-500 text-white tracking-wider uppercase">No.</th>
-                        {title.map((item, index) => (
-                            <th className="sticky left-[0px] z-20 border px-4 py-3 text-left font-bold bg-gradient-to-r from-blue-600 to-blue-500 text-white tracking-wider uppercase">
-                                <input className="all-unset" value={item} onChange={(e) => {
-                                    if (title.includes(e.target.value)) {
-                                        alert("Duplicate title name");
-                                        return;
-                                    }
-                                    const newValues = [...values];
-                                    newValues.forEach((value) => {
-                                        value[e.target.value] = value[item];
-                                        delete value[item];
-                                    });
-                                    setValues(newValues);
-                                    setTitle((prevTitle) => {
-                                        const newTitle = [...prevTitle];
-                                        newTitle[index] = e.target.value;
-                                        return newTitle;
-                                    });
-                                }}/>
-                            </th>
-                        ))}
-                    </tr>
-                </thead>
-                <tbody>
-                    {contents}
-                </tbody>
-            </table>
-        )
     }
 
-    useEffect(() => {
-        values.forEach((item, index) => {
-            Object.keys(item).map((key, value)=>{
-                setTitle((prevTitle) => {
-                    return [...new Set([...prevTitle, key])]
-                });
-            })
-        })
-        console.log(values)
-    }, [values]);
+    useEffect(()=>{
+        console.log(spreadSheets)
+    }, [spreadSheets])
+
+
+
+    const handleClick = () => {
+        setCellMenu(prevMenu => ({...prevMenu, visible: false}))
+        setSheetMenu(prevMenu => ({...prevMenu, visible: false}))
+    }
 
     return (
         <>
-            <h1 className="text-3xl font-bold text-slate-900">Dynamic Report Page</h1>
-            {topTable()}
+            <SheetMenu
+            sheetMenu={sheetMenu}
+            sheetNum={sheetNum}
+            emptyCell={emptyCell}
+            setSheetMenu={setSheetMenu}
+            setSpreadSheets={setSpreadSheets}
+            setSheetNum={setSheetNum}
+            />
+            <CellMenu
+            sheetNum={sheetNum}
+            cellMenu={cellMenu}
+            columnLength={columnLength}
+            setCellMenu={setCellMenu}
+            setColumnLength={setColumnLength}
+            setSpreadSheets={setSpreadSheets}
+            emptyCell={emptyCell}
+            />
+            <Layout className="container flex flex-col left-0 right-0 mx-auto justify-start font-sans mt-2 px-6"
+                onClick={handleClick}
+            >
+                <div className="flex flex-col items-start gap-4 mb-4 p-4 bg-white rounded-xl">
+                <div className="flex items-center gap-4">
+                    <Link href="/pages/report">
+                    <ArrowBackIosNewIcon />
+                    </Link>
+                    <Image
+                    src="/assets/card-logo/report.png"
+                    alt="wd logo"
+                    width={50}
+                    height={50}
+                    />
+                    <h1 className="text-3xl font-bold text-slate-900">
+                        Dynamic ChecklistPM-Report
+                    </h1>
+                </div>
+                <h1 className="text-sm font-bold text-secondary flex items-center">
+                    Summarize the data.
+                </h1>
+                </div>
+                <div className="flex flex-col mb-4 p-4 bg-white rounded-xl">
+                    <SheetSelection
+                    spreadSheets={spreadSheets}
+                    sheetNum={sheetNum}
+                    setSheetMenu={setSheetMenu}
+                    setSheetNum={setSheetNum}
+                    />
+                    <Spreadsheet
+                    sheetNum={sheetNum}
+                    spreadSheets={spreadSheets}
+                    sheetMenu={sheetMenu}
+                    emptyCell={emptyCell}
+                    setSpreadSheets={setSpreadSheets}
+                    setCellMenu={setCellMenu}
+                    setSheetMenu={setSheetMenu}
+                    />
+                </div>
+            </Layout>
         </>
     )
 }
