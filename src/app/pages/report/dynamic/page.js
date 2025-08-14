@@ -12,11 +12,6 @@ import SheetSelection, { SheetMenu } from "./SheetSelection";
 
 const DynamicReportPage = () => {
 
-    const defaultVariable = () => ({
-        width: 175,
-        height: 25,
-    })
-
     const [sheetMenu, setSheetMenu] = useState({
         visible: false,
         x: 0,
@@ -35,13 +30,20 @@ const DynamicReportPage = () => {
     const [columnLength, setColumnLength] = useState(2)
     const [spreadSheets, setSpreadSheets] = useState([])
 
-    const emptyCell = ({width, height}) => {
+    const emptyCell = ({
+        // row_index,
+        // col_index,
+        width,
+        height,
+    }) => {
         return {
             "cell": "",
-            "width": width ?? defaultVariable.width,
-            "height": height ?? defaultVariable.height,
+            "width": width ?? 150,
+            "height": height ?? 50,
             "cell_expand_width": 1,
-            "cell_expand_height": 1
+            "cell_expand_height": 1,
+            "is_selected": false,
+            "visible": true,
         }
     }
 
@@ -74,6 +76,7 @@ const DynamicReportPage = () => {
             setColumnLength={setColumnLength}
             setSpreadSheets={setSpreadSheets}
             emptyCell={emptyCell}
+            spreadSheets={spreadSheets} //Debug
             />
             <Layout className="container flex flex-col left-0 right-0 mx-auto justify-start font-sans mt-2 px-6"
                 onClick={handleClick}
