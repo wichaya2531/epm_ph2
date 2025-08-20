@@ -6,77 +6,56 @@ import Image from "next/image";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 import AddIcon from '@mui/icons-material/Add';
 import MinusIcon from '@mui/icons-material/Remove';
-import { useEffect, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
 import Spreadsheet, { CellMenu } from "./Spreadsheet";
 import SheetSelection, { SheetMenu } from "./SheetSelection";
+import { reducer } from "./manage";
 
 const DynamicReportPage = () => {
 
-    const [sheetMenu, setSheetMenu] = useState({
-        visible: false,
-        x: 0,
-        y: 0,
-        spreadSheetIndex: 0,
+    const [state, dispatch] = useReducer(reducer, {
+        sheet_menu: {
+            visible: false,
+            x: 0,
+            y: 0,
+            sheet_index: 0,
+        },
+        cell_menu: {
+            visible: false,
+            x: 0,
+            y: 0,
+            row_index: 0,
+            col_index: 0,
+        },
+        current_sheet_index: null,
+        spreadsheets: [],
+        latest_selected_cell: {
+            row_index: 0,
+            col_index: 0,
+        },
+        dragging_cell: null,
     })
-    const [cellMenu, setCellMenu] = useState({
-        visible: false,
-        x: 0,
-        y: 0,
-        rowIndex: null,
-        colIndex: null,
-    })
-
-    const [sheetNum, setSheetNum] = useState(0)
-    const [columnLength, setColumnLength] = useState(2)
-    const [spreadSheets, setSpreadSheets] = useState([])
-
-    const emptyCell = ({
-        // row_index,
-        // col_index,
-        width,
-        height,
-    }) => {
-        return {
-            "cell": "",
-            "width": width ?? 150,
-            "height": height ?? 50,
-            "cell_expand_width": 1,
-            "cell_expand_height": 1,
-            "is_selected": false,
-            "visible": true,
-        }
-    }
-
+    
     useEffect(()=>{
-        console.log(spreadSheets)
-    }, [spreadSheets])
+        // console.log(state)
+    }, [state.spreadsheets])
 
 
 
     const handleClick = () => {
-        setCellMenu(prevMenu => ({...prevMenu, visible: false}))
-        setSheetMenu(prevMenu => ({...prevMenu, visible: false}))
+        dispatch({ type: "HIDE_CELL_MENU" })
+        dispatch({ type: "HIDE_SHEET_MENU" })
     }
 
     return (
         <>
             <SheetMenu
-            sheetMenu={sheetMenu}
-            sheetNum={sheetNum}
-            emptyCell={emptyCell}
-            setSheetMenu={setSheetMenu}
-            setSpreadSheets={setSpreadSheets}
-            setSheetNum={setSheetNum}
+            state={state}
+            dispatch={dispatch}
             />
             <CellMenu
-            sheetNum={sheetNum}
-            cellMenu={cellMenu}
-            columnLength={columnLength}
-            setCellMenu={setCellMenu}
-            setColumnLength={setColumnLength}
-            setSpreadSheets={setSpreadSheets}
-            emptyCell={emptyCell}
-            spreadSheets={spreadSheets} //Debug
+            state={state}
+            dispatch={dispatch}
             />
             <Layout className="container flex flex-col left-0 right-0 mx-auto justify-start font-sans mt-2 px-6"
                 onClick={handleClick}
@@ -102,19 +81,12 @@ const DynamicReportPage = () => {
                 </div>
                 <div className="flex flex-col mb-4 p-4 bg-white rounded-xl">
                     <SheetSelection
-                    spreadSheets={spreadSheets}
-                    sheetNum={sheetNum}
-                    setSheetMenu={setSheetMenu}
-                    setSheetNum={setSheetNum}
+                    state={state}
+                    dispatch={dispatch}
                     />
                     <Spreadsheet
-                    sheetNum={sheetNum}
-                    spreadSheets={spreadSheets}
-                    sheetMenu={sheetMenu}
-                    emptyCell={emptyCell}
-                    setSpreadSheets={setSpreadSheets}
-                    setCellMenu={setCellMenu}
-                    setSheetMenu={setSheetMenu}
+                    state={state}
+                    dispatch={dispatch}
                     />
                 </div>
             </Layout>

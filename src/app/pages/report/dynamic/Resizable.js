@@ -4,40 +4,32 @@ import React, { useEffect, useRef, useState } from 'react';
 
 const Resizable = ({
     children,
+    state,
+    dispatch,
     rowIndex,
     colIndex,
     expandWidth,
     expandHeight,
-    spreadSheets,
-    setSpreadSheets,
-    sheetNum,
     height,
     width,
+    isSelected,
+    textAlignVertical,
 }) => {
     const [isDragging, setIsDragging] = useState(false);
 
-    const resize = (e) => {
-        setSpreadSheets(prevSpreadSheets=>prevSpreadSheets.map((spreadSheet, spreadSheetIndex)=>spreadSheetIndex===sheetNum
-        ?
-        spreadSheet.map((newRow, newRowIndex)=>newRow.map((newCol, newColIndex)=>{
-            if(newRowIndex === rowIndex && expandHeight===1) {
-                return {
-                    ...newCol,
-                    "height": e.target.offsetHeight,
-                }
+    const { spreadsheets, current_sheet_index } = state
+
+    const resize = (e, width, height) => {
+        dispatch({
+            type: "RESIZE_CELL",
+            payload: {
+                e,
+                width,
+                height,
+                row_index: rowIndex,
+                col_index: colIndex,
             }
-            if(newColIndex === colIndex && expandWidth===1) {
-                return {
-                    ...newCol,
-                    "width": e.target.offsetWidth,
-                }
-            }
-            return newCol
-            
-        }))
-        :
-        spreadSheet
-        ))
+        })
     }
 
     const handleMouseDown = (e) => {
@@ -56,70 +48,81 @@ const Resizable = ({
         resize(e)
     }
 
-    useEffect(()=>{
-        console.log(Array.from({length: expandHeight}).map((_, i) => i+rowIndex).reduce((acc, vRowIndex)=>{
-            return acc += spreadSheets[sheetNum][vRowIndex][colIndex].height
-        }, 0))
-    }, [spreadSheets])
+    const handleDoubleClick = (e) => {
+        e.preventDefault()
+    }
 
     return (
-        <div
-        id={`(row${rowIndex}, col${colIndex})`}
-        style={{
-            "width": expandWidth > 1
-            ?
-            Array.from({length: expandWidth}).map((_, i) => i+colIndex).reduce((acc, vColIndex)=>{
-                return acc += spreadSheets[sheetNum][rowIndex][vColIndex].width
-            }, 0)
-            :
-            width
-            ,
-            "height": expandHeight > 1
-            ?
-            Array.from({length: expandHeight}).map((_, i) => i+rowIndex).reduce((acc, vRowIndex)=>{
-                return acc += spreadSheets[sheetNum][vRowIndex][colIndex].height
-            }, 0)
-            :
-            height
-            ,
-            minWidth: "100px",
-            minHeight: "25px",
-            overflow: "auto",
-            position: "relative",
-            resize: expandHeight===1 && expandWidth===1
-            ?
-            "both"
-            :
-            expandHeight > 1 && expandWidth > 1
-            ?
-            "none"
-            :
-            expandHeight > 1
-            ?
-            "horizontal"
-            :
-            "vertical"
-            ,
-            boxSizing: "border-box",
-        }}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onClick={handleClick}
-        >
-            {children}
+        <>
             <div
-                style={{
-                    position: 'absolute',
-                    right: 0,
-                    bottom: 0,
-                    width: '10px',
-                    height: '10px',
-                    backgroundColor: 'gray',
-                    cursor: 'se-resize',
-                    borderTopLeftRadius: '10px',
-                }}
-            />
-        </div>
+            className={`
+                flex
+                ${textAlignVertical}
+            `}
+            id={`(row${rowIndex}, col${colIndex})`}
+            style={{
+                "width": expandWidth > 1
+                ?
+                Array.from({length: expandWidth}).map((_, i) => i+colIndex).reduce((acc, vColIndex)=>{
+                    return acc += spreadsheets[current_sheet_index][rowIndex][vColIndex].width+2
+                }, 0)
+                :
+                width
+                ,
+                "height": expandHeight > 1
+                ?
+                Array.from({length: expandHeight}).map((_, i) => i+rowIndex).reduce((acc, vRowIndex)=>{
+                    return acc += spreadsheets[current_sheet_index][vRowIndex][colIndex].height+2
+                }, 0)
+                :
+                height
+                ,
+                minWidth: "100px",
+                minHeight: "25px",
+                overflow: "auto",
+                position: "relative",
+                resize: expandHeight===1 && expandWidth===1
+                ?
+                "both"
+                :
+                expandHeight > 1 && expandWidth > 1
+                ?
+                "none"
+                :
+                expandHeight > 1
+                ?
+                "horizontal"
+                :
+                "vertical"
+                ,
+                boxSizing: "border-box",
+            }}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onClick={handleClick}
+            onDoubleClick={handleDoubleClick}
+            >
+                {children}
+                {expandHeight > 1 || expandHeight > 1 &&
+                    <div
+                        style={{
+                            position: 'absolute',
+                            right: 0,
+                            bottom: 0,
+                            width: '10px',
+                            height: '10px',
+                            backgroundColor: 'gray',
+                            borderTopLeftRadius: '10px',
+                        }}
+                    />
+                }
+                <div
+                className={`absolute top-0 left-0 w-full h-full pointer-events-none bg-transparent transition-all
+                ${isSelected && "border-4 border-green-300"}
+                `}
+                />
+            </div>
+        </>
     );
 };
 

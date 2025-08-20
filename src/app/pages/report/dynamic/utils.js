@@ -99,3 +99,73 @@ export const getRectangleInfo = (arr) => {
     height: maxRow - minRow + 1,
   };
 }
+
+export const canUnmerge = (grid) => {
+  const selectedCells = [];
+  const visibleSelectedCells = [];
+
+  for (let row = 0; row < grid.length; row++) {
+    for (let col = 0; col < grid[row].length; col++) {
+      const cell = grid[row][col];
+      if (cell.is_selected) {
+        selectedCells.push({ ...cell, row, col });
+        if (cell.visible) {
+          visibleSelectedCells.push({ ...cell, row, col });
+        }
+      }
+    }
+  }
+
+  // Rule: Must have exactly one visible selected cell
+  if (visibleSelectedCells.length !== 1) return false;
+
+  const mainCell = visibleSelectedCells[0];
+  const expectedCoveredCells = [];
+
+  for (let r = 0; r < mainCell.cell_expand_height; r++) {
+    for (let c = 0; c < mainCell.cell_expand_width; c++) {
+      expectedCoveredCells.push({
+        row: mainCell.row + r,
+        col: mainCell.col + c
+      });
+    }
+  }
+
+  // Check if all selected cells match the merged area
+  for (let cell of selectedCells) {
+    const match = expectedCoveredCells.find(
+      (p) => p.row === cell.row && p.col === cell.col
+    );
+    if (!match) return false;
+  }
+
+  return true;
+}
+
+export const getBoundingBox = (array2D) => {
+  let minRow = Infinity, maxRow = -1;
+  let minCol = Infinity, maxCol = -1;
+
+  array2D.forEach((row, rowIndex) => {
+    row.forEach((item, colIndex) => {
+      if (item.is_selected) {
+        minRow = Math.min(minRow, rowIndex);
+        maxRow = Math.max(maxRow, rowIndex);
+        minCol = Math.min(minCol, colIndex);
+        maxCol = Math.max(maxCol, colIndex);
+      }
+    });
+  });
+
+  if (maxRow === -1) {
+    // No selected items found
+    return null;
+  }
+
+  return {
+    row: minRow,
+    col: minCol,
+    height: maxRow - minRow + 1,
+    width: maxCol - minCol + 1
+  };
+}

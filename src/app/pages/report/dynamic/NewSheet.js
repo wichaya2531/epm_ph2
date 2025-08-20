@@ -1,13 +1,13 @@
 import Swal from "sweetalert2";
 
-const newSheet = async () => {
+const newSheetPrompt = async () => {
     const { value } = await Swal.fire({
         title: 'New Sheet',
         html: `
         <div class="flex justify-center">
             <div>
                 <div>
-                    Rows
+                    rows
                 </div>
                 <div>
                     <input id="prompt-table-rows" type="number" min="2" max="50" value="5" class="swal2-input" placeholder="Row">
@@ -42,4 +42,4 @@ const newSheet = async () => {
     return value
 }
 
-export default newSheet
+export default newSheetPrompt
